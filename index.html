@@ -265,7 +265,11 @@
             border-color: rgba(0, 255, 135, 0.15);
             color: var(--neon-green);
         }
-        .audio-btn:hover { background: rgba(0, 255, 135, 0.12); border-color: var(--neon-green); }
+
+        .audio-btn:hover {
+            background: rgba(0, 255, 135, 0.12);
+            border-color: var(--neon-green);
+        }
 
         .tz-btn {
             width: 100%;
@@ -285,7 +289,12 @@
             border: 1px solid rgba(0, 210, 255, 0.15);
             color: var(--neon-blue);
         }
-        .tz-btn:hover { background: rgba(0, 210, 255, 0.12); border-color: var(--neon-blue); }
+
+        .tz-btn:hover {
+            background: rgba(0, 210, 255, 0.12);
+            border-color: var(--neon-blue);
+        }
+
         .tz-btn.gmt6 {
             background: rgba(229, 184, 66, 0.07);
             border-color: rgba(229, 184, 66, 0.3);
@@ -297,7 +306,11 @@
             border-color: rgba(255, 74, 74, 0.15);
             color: var(--neon-red);
         }
-        .audio-btn.muted:hover { background: rgba(255, 74, 74, 0.12); border-color: var(--neon-red); }
+
+        .audio-btn.muted:hover {
+            background: rgba(255, 74, 74, 0.12);
+            border-color: var(--neon-red);
+        }
 
         .progress-box {
             background: rgba(0, 0, 0, 0.3);
@@ -324,11 +337,27 @@
             font-weight: 600;
         }
 
-        .clear-btn { background: rgba(255,255,255,0.01); color: var(--text-muted); }
-        .clear-btn:hover { background: rgba(255, 74, 74, 0.08); color: var(--neon-red); border-color: rgba(255, 74, 74, 0.2); }
+        .clear-btn {
+            background: rgba(255,255,255,0.01);
+            color: var(--text-muted);
+        }
 
-        .map-btn { background: rgba(255,255,255,0.01); color: var(--text-main); }
-        .map-btn:hover { background: rgba(0, 210, 255, 0.08); color: var(--neon-blue); border-color: rgba(0, 210, 255, 0.2); }
+        .clear-btn:hover {
+            background: rgba(255, 74, 74, 0.08);
+            color: var(--neon-red);
+            border-color: rgba(255, 74, 74, 0.2);
+        }
+
+        .map-btn {
+            background: rgba(255,255,255,0.01);
+            color: var(--text-main);
+        }
+
+        .map-btn:hover {
+            background: rgba(0, 210, 255, 0.08);
+            color: var(--neon-blue);
+            border-color: rgba(0, 210, 255, 0.2);
+        }
 
         .grid-container {
             flex-grow: 1;
@@ -456,6 +485,7 @@
             border-color: rgba(255, 74, 74, 0.25);
             background: linear-gradient(180deg, var(--glass-card) 0%, rgba(255, 74, 74, 0.02) 100%);
         }
+
         .card.imminent .footer-next-title {
             color: var(--neon-red);
             text-shadow: 0 0 15px rgba(255, 74, 74, 0.3);
@@ -465,6 +495,7 @@
             opacity: 0.2;
             filter: grayscale(100%);
         }
+
         .card.completed .footer-next-title {
             color: var(--neon-green) !important;
         }
@@ -497,6 +528,7 @@
             <button class="tab-btn" onclick="filterByTab('155+', this)">155+</button>
             <button class="tab-btn" onclick="filterByTab('158+', this)">158+</button>
         </div>
+
         <div class="search-container">
             <input type="text" id="bossSearch" placeholder="Procurar boss específico..." oninput="updateHUD()">
         </div>
@@ -507,6 +539,7 @@
             <button id="audioToggleBtn" class="audio-btn" onclick="toggleAudioGlobal()">
                 <span>🔊</span> <span>Notificação por Voz: ON</span>
             </button>
+
             <div id="audioHint" style="display:none; color: var(--neon-gold); font-size: 0.75rem; text-align: center; margin-top: -8px;">
                 ⚠️ Clique em qualquer lugar da página para liberar o som (exigência do navegador)
             </div>
@@ -518,6 +551,7 @@
                     <span>⚔️</span> VIVOS NO MAPA AGORA
                     <span class="side-brand">TRUPE FANTASMA</span>
                 </div>
+
                 <div id="liveBossesContainer">
                     <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 5px;">Nenhum boss ativo</div>
                 </div>
@@ -551,18 +585,20 @@
         const audioSupported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
         let audioUnlocked = false;
 
-        // Os horários da lista (bossData) estão em Brasília (UTC-3).
-        // O botão de fuso só altera a EXIBIÇÃO; os cálculos usam sempre o horário real (UTC).
-        const BASE_OFFSET_H = -3;
+        // Os horários da lista seguem o horário do servidor, UTC+6, conforme a tabela.
+        // O botão alterna a EXIBIÇÃO entre Brasília (UTC-3) e o horário do servidor (UTC+6).
+        const BASE_OFFSET_H = 6;
+
         const TIMEZONES = {
-            brt:  { offset: -3, short: 'UTC-3',  label: 'Brasília (UTC-3)' },
-            gmt6: { offset: 6,  short: 'GMT+6',  label: 'Inmena (GMT+6)' }
+            brt:  { offset: -3, short: 'UTC-3', label: 'Brasília (UTC-3)' },
+            utc6: { offset: 6, short: 'UTC+6', label: 'Servidor (UTC+6)' }
         };
-        let currentTz = localStorage.getItem('mir4_timezone') === 'gmt6' ? 'gmt6' : 'brt';
+
+        let currentTz = ['utc6', 'gmt6'].includes(localStorage.getItem('mir4_timezone')) ? 'utc6' : 'brt';
+
         const tzBtnEl = document.getElementById('tzToggleBtn');
         const tzLabelEl = document.getElementById('tzLabel');
 
-        // Elementos armazenados em cache para ganho de performance e fluidez
         const gridEl = document.getElementById('bossGrid');
         const liveContainerEl = document.getElementById('liveBossesContainer');
         const searchInputEl = document.getElementById('bossSearch');
@@ -573,13 +609,16 @@
             { id: "touro_trovejante", lvl: "140-", class: "lvl-140", world: "L3W1", map: "1F do Templo do Touro", boss: "Touro Trovejante", icon: "🦬", times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
             { id: "rei_touros_malvados", lvl: "140-", class: "lvl-140", world: "L3W1", map: "Santuário do Rei dos Touros Malvados", boss: "Rei dos Touros Malvados", icon: "👑", times: ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"] },
             { id: "velho_ermo", lvl: "140-", class: "lvl-140", world: "L3W8", map: "Círculo de Selo dos Gigantes Brancos", boss: "Velho do Ermo", icon: "🧙‍♂️", times: ["01:00", "05:00", "09:00", "13:00", "17:00", "21:00"] },
+
             { id: "taehyul", lvl: "141+", class: "lvl-141", world: "L3W7", map: "Jardim de Taehyul", boss: "Taehyul", icon: "🪴", times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
             { id: "yiun", lvl: "141+", class: "lvl-141", world: "L3W7", map: "Construção Principal do Culto Demoniaco", boss: "Yiun", icon: "🩸", times: ["02:00", "05:00", "08:00", "11:00", "14:00", "17:00", "20:00", "23:00"] },
             { id: "santidade_nefariox", lvl: "141+", class: "lvl-141", world: "L3W4", map: "Deserto de Phantasia", boss: "Santidade Inabalável Nefariox", icon: "🦂", times: ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"] },
             { id: "kurilaica", lvl: "141+", class: "lvl-141", world: "L3W4", map: "Círculo de Selo do Suserano", boss: "Kurilaica", icon: "🦎", times: ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"] },
+
             { id: "juhui", lvl: "143+", class: "lvl-143", world: "L3W2", map: "Montanha da Lúnula de Sangue", boss: "Juhui", icon: "🌙", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
             { id: "faluk", lvl: "143+", class: "lvl-143", world: "L3W5", map: "Grande Muralha de Sabuk", boss: "Faluk", icon: "🧱", times: ["00:30", "03:30", "06:30", "09:30", "12:30", "15:30", "18:30", "21:30"] },
             { id: "assombracao_destruidora", lvl: "143+", class: "lvl-143", world: "L3W5", map: "Templo Ilusório", boss: "Assombração Destruidora de Histórias", icon: "🔮", times: ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"] },
+
             { id: "gyo_besta", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Necrópole de Nefariox", boss: "Gyo da Besta", icon: "💀", times: ["02:30", "08:30", "14:30", "20:30"] },
             { id: "imperador_tatu", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Planície das Víboras Monstruosas", boss: "Imperador Tatu Sombrio", icon: "🐍", times: ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"] },
             { id: "bodoo", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Túmulo de Rockcut", boss: "Budu", icon: "👺", times: ["03:30", "09:30", "15:30", "21:30"] },
@@ -589,16 +628,16 @@
             { id: "wuihan", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Bosques Fantasmas", boss: "Wuihan", icon: "👻", times: ["05:30", "11:30", "17:30", "23:30"] },
             { id: "hong_yeom", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Abisso da Mina Demoníaca", boss: "Hong Yeom Transformada", icon: "🔥", times: ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"] },
             { id: "yeti", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Labirinto de Bicheon", boss: "Yeti", icon: "❄️", times: ["00:30", "06:30", "12:30", "18:30"] },
+
             { id: "jihwa", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Cidade Unseo", boss: "Jihwa", icon: "🦊", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
             { id: "tatu_gigante", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Montanha dos Sete Vales", boss: "Tatu Gigante", icon: "🛡️", times: ["00:30", "03:30", "06:30", "09:30", "12:30", "15:30", "18:30", "21:30"] },
             { id: "yaksha", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Montanha dos Sete Vales", boss: "Yaksha", icon: "👹", times: ["03:30", "09:30", "15:30", "21:30"] },
             { id: "bulhu", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Ilha do Fogo Ardente", boss: "Bulhu", icon: "🌋", times: ["04:30", "10:30", "16:30", "22:30"] },
-            { id: "bolota_m1", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Ilha do Fogo Ardente", boss: "Bolota Mapa 1", icon: "🗿", times: ["03:00", "09:00", "15:00", "21:00"] },
             { id: "gwe_mukang", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Campo de Gelo do Dragão Noveno", boss: "Gwe Mukang", icon: "🐉", times: ["05:30", "11:30", "17:30", "23:30"] },
             { id: "do_maeongryong", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Prisão Subterrânea", boss: "Do Maeongryong", icon: "⛓️", times: ["00:30", "06:30", "12:30", "18:30"] },
             { id: "molgrash", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Prisão Subterrânea", boss: "Molgrash", icon: "🧌", times: ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"] },
             { id: "wi_gwangryeong", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Palácio do Dragão Noveno", boss: "Wi Gwangryeong", icon: "⛩️", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
-            { id: "bolota_m2", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Palácio do Dragão Noveno", boss: "Bolota Mapa 2", icon: "🔱", times: ["05:00", "11:00", "17:00", "23:00"] },
+
             { id: "krog_158", lvl: "158+", class: "lvl-158", world: "L1W3", map: "Ruínas do Nefariox Primal", boss: "Krog", icon: "🐗", times: ["01:30", "07:30", "13:30", "19:30"] },
             { id: "kelis_158", lvl: "158+", class: "lvl-158", world: "L1W3", map: "Desfiladeiro Congelado", boss: "Kelis", icon: "🦅", times: ["02:30", "08:30", "14:30", "20:30"] },
             { id: "talasa_158", lvl: "158+", class: "lvl-158", world: "L1W3", map: "Desfiadeiro Congelado", boss: "Talasa", icon: "🌊", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
@@ -610,19 +649,21 @@
 
         function renderTzUI() {
             const tz = TIMEZONES[currentTz];
-            tzBtnEl.className = currentTz === 'gmt6' ? 'tz-btn gmt6' : 'tz-btn';
+            tzBtnEl.className = currentTz === 'utc6' ? 'tz-btn gmt6' : 'tz-btn';
             tzBtnEl.innerHTML = `<span>🕒</span> <span>Horário: ${tz.label}</span>`;
-            tzLabelEl.innerText = currentTz === 'gmt6' ? 'Fuso Horário Inmena (GMT+6)' : 'Fuso Horário de Brasília (UTC-3)';
+            tzLabelEl.innerText = currentTz === 'utc6'
+                ? 'Fuso Horário do Servidor (UTC+6)'
+                : 'Fuso Horário de Brasília (UTC-3)';
         }
 
         function toggleTimezone() {
-            currentTz = currentTz === 'brt' ? 'gmt6' : 'brt';
+            currentTz = currentTz === 'brt' ? 'utc6' : 'brt';
             localStorage.setItem('mir4_timezone', currentTz);
             renderTzUI();
             updateHUD();
         }
 
-        // Formata um instante (ms UTC) como HH:MM no fuso escolhido
+        // Formata um instante (ms UTC) como HH:MM no fuso escolhido.
         function formatSpawn(utcMs) {
             const d = new Date(utcMs + TIMEZONES[currentTz].offset * 3600000);
             return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
@@ -630,71 +671,107 @@
 
         function speak(text) {
             if (!audioSupported) return;
+
             const synth = window.speechSynthesis;
-            synth.resume(); // alguns navegadores deixam a fila "pausada"
+            synth.resume();
+
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'pt-BR';
             utterance.rate = 1.05;
             utterance.volume = 1;
-            const voice = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().replace('_', '-') === 'pt-br');
+
+            const voice = synth.getVoices().find(v =>
+                v.lang && v.lang.toLowerCase().replace('_', '-') === 'pt-br'
+            );
+
             if (voice) utterance.voice = voice;
             utterance.onerror = e => console.warn('Falha na voz:', e.error);
             synth.speak(utterance);
         }
 
-        // Navegadores só liberam voz depois de uma interação do usuário na página
         function unlockAudio() {
             if (audioUnlocked) return;
+
             audioUnlocked = true;
             document.getElementById('audioHint').style.display = 'none';
-            if (audioSupported) window.speechSynthesis.getVoices();
+
+            if (audioSupported) {
+                window.speechSynthesis.getVoices();
+            }
         }
+
         ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
-            document.addEventListener(ev, unlockAudio, { once: true, capture: true }));
+            document.addEventListener(ev, unlockAudio, { once: true, capture: true })
+        );
 
         function renderAudioUI() {
             const btn = document.getElementById('audioToggleBtn');
+
             if (!audioSupported) {
                 btn.className = "audio-btn muted";
                 btn.innerHTML = `<span>🔇</span> <span>Voz não suportada neste navegador</span>`;
                 return;
             }
+
             btn.className = isAudioEnabled ? "audio-btn" : "audio-btn muted";
-            btn.innerHTML = isAudioEnabled ? `<span>🔊</span> <span>Notificação por Voz: ON</span>` : `<span>🔇</span> <span>Notificação por Voz: OFF</span>`;
-            document.getElementById('audioHint').style.display = (isAudioEnabled && !audioUnlocked) ? 'block' : 'none';
+
+            btn.innerHTML = isAudioEnabled
+                ? `<span>🔊</span> <span>Notificação por Voz: ON</span>`
+                : `<span>🔇</span> <span>Notificação por Voz: OFF</span>`;
+
+            document.getElementById('audioHint').style.display =
+                (isAudioEnabled && !audioUnlocked) ? 'block' : 'none';
         }
 
         function toggleAudioGlobal() {
             if (!audioSupported) return;
+
             isAudioEnabled = !isAudioEnabled;
             unlockAudio();
             renderAudioUI();
-            if (isAudioEnabled) speak('Notificação por voz ativada.'); // serve de teste
-            else window.speechSynthesis.cancel();
+
+            if (isAudioEnabled) {
+                speak('Notificação por voz ativada.');
+            } else {
+                window.speechSynthesis.cancel();
+            }
         }
 
         function playVoiceAlert(bossName, minutes) {
             if (!isAudioEnabled) return;
+
             const when = minutes <= 1 ? 'um minuto' : `${minutes} minutos`;
             speak(`Atenção Trupe Fantasma, o chefe ${bossName} vai nascer em ${when}!`);
         }
 
         function filterByTab(lvl, element) {
             currentTabFilter = lvl;
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.querySelectorAll('.tab-btn').forEach(btn =>
+                btn.classList.remove('active')
+            );
+
             element.classList.add('active');
             updateHUD();
         }
 
         function toggleBossStatus(bossId) {
             const currentStatus = localStorage.getItem(`mir4_boss_${bossId}`) === 'true';
-            localStorage.setItem(`mir4_boss_${bossId}`, currentStatus ? 'false' : 'true');
+
+            localStorage.setItem(
+                `mir4_boss_${bossId}`,
+                currentStatus ? 'false' : 'true'
+            );
+
             updateHUD();
         }
 
         function resetWeeklyList() {
             if (confirm("Gostaria de limpar o histórico de chefes concluídos da semana?")) {
-                bossData.forEach(item => localStorage.removeItem(`mir4_boss_${item.id}`));
+                bossData.forEach(item =>
+                    localStorage.removeItem(`mir4_boss_${item.id}`)
+                );
+
                 updateHUD();
             }
         }
@@ -703,31 +780,50 @@
             const searchInput = searchInputEl.value.toLowerCase();
             const now = new Date();
             const nowMs = now.getTime();
-            // "Relógio de parede" de Brasília, usado só para achar o dia base dos spawns
-            const brt = new Date(nowMs + BASE_OFFSET_H * 3600000);
-            const baseDayUtc = Date.UTC(brt.getUTCFullYear(), brt.getUTCMonth(), brt.getUTCDate());
+
+            // Dia atual calculado pelo relógio do servidor UTC+6.
+            const serverDate = new Date(nowMs + BASE_OFFSET_H * 3600000);
+
+            const baseDayUtc = Date.UTC(
+                serverDate.getUTCFullYear(),
+                serverDate.getUTCMonth(),
+                serverDate.getUTCDate()
+            );
 
             let liveBossesHtml = '';
             let killedCount = 0;
 
-            // Fragmento de documento para otimizar injeção de DOM em lote (Elimina gargalos de processamento)
             const fragment = document.createDocumentFragment();
 
-            // Loop único processando ordenação e renderização simultaneamente para maior rapidez
             const processed = bossData.map(item => {
-                const isCompleted = localStorage.getItem(`mir4_boss_${item.id}`) === 'true';
+                const isCompleted =
+                    localStorage.getItem(`mir4_boss_${item.id}`) === 'true';
+
                 if (isCompleted) killedCount++;
 
                 let activeSpawnTime = null;
                 let nextSpawnMs = Infinity;
+
                 item.times.forEach(t => {
                     const [th, tm] = t.split(':').map(Number);
-                    // ontem, hoje e amanhã (em Brasília), convertidos para instantes reais
+
+                    // Verifica ontem, hoje e amanhã no horário do servidor UTC+6.
                     for (let dayShift = -1; dayShift <= 1; dayShift++) {
-                        const spawnMs = baseDayUtc + dayShift * 86400000 + (th * 60 + tm) * 60000 - BASE_OFFSET_H * 3600000;
+                        const spawnMs =
+                            baseDayUtc +
+                            dayShift * 86400000 +
+                            (th * 60 + tm) * 60000 -
+                            BASE_OFFSET_H * 3600000;
+
                         const ageMs = nowMs - spawnMs;
-                        if (ageMs >= 0 && ageMs <= 15 * 60 * 1000) activeSpawnTime = formatSpawn(spawnMs);
-                        if (spawnMs > nowMs && spawnMs < nextSpawnMs) nextSpawnMs = spawnMs;
+
+                        if (ageMs >= 0 && ageMs <= 15 * 60 * 1000) {
+                            activeSpawnTime = formatSpawn(spawnMs);
+                        }
+
+                        if (spawnMs > nowMs && spawnMs < nextSpawnMs) {
+                            nextSpawnMs = spawnMs;
+                        }
                     }
                 });
 
@@ -738,59 +834,103 @@
                                 <span>${item.boss.toUpperCase()}</span>
                                 <span class="live-status">● ATIVO</span>
                             </div>
-                            <div class="live-desc">Spawn: ${activeSpawnTime} • ${item.map}</div>
+                            <div class="live-desc">
+                                Spawn: ${activeSpawnTime} • ${item.map}
+                            </div>
                         </div>`;
                 }
 
                 const nextTimeStr = formatSpawn(nextSpawnMs);
                 const diffMs = nextSpawnMs - nowMs;
 
-                // Alerta de voz: dispara uma vez quando faltar 5 min ou menos (qualquer aba/filtro)
+                // Alerta de voz quando faltar 5 minutos ou menos.
                 if (!isCompleted && diffMs > 0 && diffMs <= ALERT_LEAD_MS) {
                     const alertKey = `${item.id}_${nextSpawnMs}`;
+
                     if (!activeAudioAlerts.has(alertKey)) {
                         activeAudioAlerts.add(alertKey);
                         playVoiceAlert(item.boss, Math.ceil(diffMs / 60000));
                     }
                 }
 
-                return { ...item, nextTimeStr, nextSpawnMs, diffMs, isCompleted };
+                return {
+                    ...item,
+                    nextTimeStr,
+                    nextSpawnMs,
+                    diffMs,
+                    isCompleted
+                };
             }).sort((a, b) => a.diffMs - b.diffMs);
 
             weeklyCounterEl.innerText = `${killedCount} / ${bossData.length}`;
-            liveContainerEl.innerHTML = liveBossesHtml || `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 5px;">Nenhum boss ativo</div>`;
+
+            liveContainerEl.innerHTML = liveBossesHtml ||
+                `<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 5px;">Nenhum chefe ativo</div>`;
 
             processed.forEach(item => {
-                if (currentTabFilter !== 'all' && item.lvl !== currentTabFilter) return;
-                if (searchInput && !item.boss.toLowerCase().includes(searchInput)) return;
+                if (currentTabFilter !== 'all' && item.lvl !== currentTabFilter) {
+                    return;
+                }
 
-                let diffHrs = Math.floor(item.diffMs / 3600000);
-                let diffMins = Math.floor((item.diffMs % 3600000) / 60000);
-                let diffSecs = Math.floor((item.diffMs % 60000) / 1000);
+                if (searchInput && !item.boss.toLowerCase().includes(searchInput)) {
+                    return;
+                }
+
+                const diffHrs = Math.floor(item.diffMs / 3600000);
+                const diffMins = Math.floor((item.diffMs % 3600000) / 60000);
+                const diffSecs = Math.floor((item.diffMs % 60000) / 1000);
 
                 let statusClass = '';
-                if (item.isCompleted) statusClass = 'completed';
-                else if (diffHrs === 0 && diffMins < 5) statusClass = 'imminent';
+
+                if (item.isCompleted) {
+                    statusClass = 'completed';
+                } else if (diffHrs === 0 && diffMins < 5) {
+                    statusClass = 'imminent';
+                }
 
                 const card = document.createElement('div');
                 card.className = `card ${item.class} ${statusClass}`;
+
                 card.innerHTML = `
                     <span class="card-lvl-badge">LVL ${item.lvl}</span>
+
                     <div class="card-header-area">
                         <div class="card-boss-name">${item.boss.toUpperCase()}</div>
                     </div>
+
                     <div class="card-body-flex">
                         <div class="boss-avatar">${item.icon}</div>
+
                         <div class="boss-info-details">
-                            <div class="info-row">📍 <span>Mapa: <strong>${item.map}</strong></span></div>
-                            <div class="info-row">🗺️ <span>Mundo: <strong>${item.world}</strong></span></div>
-                            <div class="info-row">⏰ <span>Ciclos: <strong>${item.times.length}/dia</strong></span></div>
+                            <div class="info-row">
+                                📍 <span>Mapa: <strong>${item.map}</strong></span>
+                            </div>
+
+                            <div class="info-row">
+                                🗺️ <span>Mundo: <strong>${item.world}</strong></span>
+                            </div>
+
+                            <div class="info-row">
+                                ⏰ <span>Ciclos: <strong>${item.times.length}/dia</strong></span>
+                            </div>
                         </div>
                     </div>
+
                     <div class="card-footer-timer" onclick="toggleBossStatus('${item.id}')">
-                        <div class="footer-next-title">${item.isCompleted ? 'EM RE-RESPAWN' : 'PRÓXIMO: ' + item.nextTimeStr}</div>
-                        <div class="footer-countdown">${item.isCompleted ? '✓ Concluído na Semana' : 'Tempo restante: ' + String(diffHrs).padStart(2, '0') + ':' + String(diffMins).padStart(2, '0') + ':' + String(diffSecs).padStart(2, '0')}</div>
+                        <div class="footer-next-title">
+                            ${item.isCompleted ? 'EM RE-RESPAWN' : 'PRÓXIMO: ' + item.nextTimeStr}
+                        </div>
+
+                        <div class="footer-countdown">
+                            ${item.isCompleted
+                                ? '✓ Concluído na Semana'
+                                : 'Tempo restante: ' +
+                                  String(diffHrs).padStart(2, '0') + ':' +
+                                  String(diffMins).padStart(2, '0') + ':' +
+                                  String(diffSecs).padStart(2, '0')}
+                        </div>
                     </div>`;
+
                 fragment.appendChild(card);
             });
 
@@ -800,7 +940,11 @@
 
         renderTzUI();
         renderAudioUI();
-        if (audioSupported) window.speechSynthesis.onvoiceschanged = () => {};
+
+        if (audioSupported) {
+            window.speechSynthesis.onvoiceschanged = () => {};
+        }
+
         updateHUD();
         setInterval(updateHUD, 1000);
     </script>
